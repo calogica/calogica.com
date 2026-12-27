@@ -2,7 +2,6 @@
 title: "Blog Posts"
 permalink: /blog
 layout: posts
-author_profile: true
 ---
 Posts about probability and statistics, mostly Bayesian modeling in R and Python.
 
