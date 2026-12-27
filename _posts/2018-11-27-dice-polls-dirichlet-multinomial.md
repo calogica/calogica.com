@@ -6,7 +6,7 @@ categories: [r, brms]
 permalink: /python/pymc3/2018/11/27/dice-polls-dirichlet-multinomial.html
 ---
 {: .notice--info}
-This post was updated in December 2026 to use R and [brms](https://paulbuerkner.com/brms/). You can find the [R Markdown file on Github](https://github.com/csherther/rstan/blob/master/dice_polls_dirichlet_multinomial_brms.Rmd), and the original PyMC3 version is available as a [Jupyter Notebook on Github](http://nbviewer.jupyter.org/github/clausherther/public/blob/master/Dirichlet%20Multinomial%20Example.ipynb). 
+This post was updated in December 2026 to use R and [brms](https://paulbuerkner.com/brms/). You can find the [R Markdown file on Github](https://github.com/csherther/rstan/blob/master/dice_polls_dirichlet_multinomial_brms.Rmd), and the original PyMC3 version is available as a [Jupyter Notebook on Github](http://nbviewer.jupyter.org/github/csherther/public/blob/master/Dirichlet%20Multinomial%20Example.ipynb). 
 
 As part of a longer term project to learn Bayesian Statistics, I'm currently reading [Bayesian Data Analysis, 3rd Edition](http://www.stat.columbia.edu/~gelman/book/) by Andrew Gelman, John Carlin, Hal Stern, David Dunson, Aki Vehtari, and Donald Rubin, commonly known as **BDA3**.
 Although I've been using Bayesian statistics and probabilistic programming languages, like [PyMC3](https://docs.pymc.io/), in projects for the last year or so, this book forces me to go beyond a pure practitioner's approach to modeling, while still delivering very practical value.
@@ -673,4 +673,4 @@ While that was a sort of roundabout way to show that Bush lost support during th
 If you have any thoughts or feedback on this post, please let me know!
 
 {: .notice--info}
-This post is also available as an [R Markdown file on Github](https://github.com/csherther/rstan/blob/master/dice_polls_dirichlet_multinomial_brms.Rmd). The original PyMC3 version is available as a [Jupyter Notebook on Github](http://nbviewer.jupyter.org/github/clausherther/public/blob/master/Dirichlet%20Multinomial%20Example.ipynb).
+This post is also available as an [R Markdown file on Github](https://github.com/csherther/rstan/blob/master/dice_polls_dirichlet_multinomial_brms.Rmd). The original PyMC3 version is available as a [Jupyter Notebook on Github](http://nbviewer.jupyter.org/github/csherther/public/blob/master/Dirichlet%20Multinomial%20Example.ipynb).

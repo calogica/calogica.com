@@ -1,17 +1,10 @@
 ---
 layout: single
-title: About Us
+title: About
 permalink: /about/
 author_profile: true
 ---
 
-## Our Consultants
+Calogica is a blog about probability and statistics, mostly Bayesian modeling in R and Python, plus some optimization in Julia.
 
-### Claus Herther
-Hi, my name is Claus Herther, and I've been a recovering Fortune 100 employee for over 15 years. I started Calogica Data & Analytics to help small & mid size companies develop their business intelligence, data analytics and machine learning capabilities.
-
-My clients include household names, such as Universal Studios and Netflix, as well as lesser known companies that are using data in all kinds of innovative and exciting ways. What excites me at work is when a simple solution has immediate business impact.
-
-What excites me outside of work is the simplicity of a hike on a beautiful sunny Southern California day.
-
-Contact me via [email](mailto:claus@calogica.com) or connect on [LinkedIn](https://www.linkedin.com/in/clausherther) to talk about how we can help you with your data challenges!
+Questions or comments about a post? Get in touch via [email](mailto:info@calogica.com).

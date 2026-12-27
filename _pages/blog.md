@@ -4,11 +4,9 @@ permalink: /blog
 layout: posts
 author_profile: true
 ---
-Here we share new things we've learned and think you'll hopefully find useful.
-Lately, we've been learning more about our new favorite data warehouse platform Snowflake,
-optimization in Julia and probabilistic programming in PyMC3.
+Posts about probability and statistics, mostly Bayesian modeling in R and Python, plus some optimization in Julia.
 
-What are you excited about? Let us [know](/about)!
+Questions or comments? [Let me know](/about)!
 
 <!-- Begin Mailchimp Signup Form -->
 <link href="//cdn-images.mailchimp.com/embedcode/classic-10_7.css" rel="stylesheet" type="text/css">

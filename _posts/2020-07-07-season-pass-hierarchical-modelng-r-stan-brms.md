@@ -632,7 +632,7 @@ So, for anything but the most trivial examples, Bayesian multilevel models shoul
 
 {: .notice--info}
 You can find the R Markdown file for this post here:
-[https://github.com/clausherther/rstan/blob/master/hierarchical_modelng_r_stan_brms_season_pass.Rmd](https://github.com/clausherther/rstan/blob/master/hierarchical_modelng_r_stan_brms_season_pass.Rmd)
+[https://github.com/csherther/rstan/blob/master/hierarchical_modelng_r_stan_brms_season_pass.Rmd](https://github.com/csherther/rstan/blob/master/hierarchical_modelng_r_stan_brms_season_pass.Rmd)
 
 I’ve found these links helpful whenever I’ve worked on multi-level Bayesian models and/or R:
 

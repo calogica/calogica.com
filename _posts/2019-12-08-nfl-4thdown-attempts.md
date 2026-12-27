@@ -12,7 +12,7 @@ comments: true
 
 {: .notice--info}
 In this post, we'll model a key NFL football statistic, **Fourth Down Attempts** using Bayesian Modeling and PyMC3. 
-Hopefully, this will part of a series of posts (and [accompanying Jupyter notebooks](https://github.com/clausherther/nfl-analysis)) on exploring NFL stats using a variety of analytics techniques in the coming months.
+Hopefully, this will part of a series of posts (and [accompanying Jupyter notebooks](https://github.com/csherther/nfl-analysis)) on exploring NFL stats using a variety of analytics techniques in the coming months.
 
 ## Motivation
 I've been looking for a good data science teaching dataset for a while, one that can be used for regression, classification, forecasting and other analytical modeling. The NFL Play-by-Play dataset we'll get to know in more detail below is a great candidate. 
@@ -71,7 +71,7 @@ For this particular post, we'll use only a subset of columns, and only plays on 
 [Sample of rows, transposed]
 
 {: .notice--info}
-The data for this post, along with a more detailed Jupyter notebook containing all the code for the post are in the Github repo accompanying this series, [https://github.com/clausherther/nfl-analysis](https://github.com/clausherther/nfl-analysis)
+The data for this post, along with a more detailed Jupyter notebook containing all the code for the post are in the Github repo accompanying this series, [https://github.com/csherther/nfl-analysis](https://github.com/csherther/nfl-analysis)
 
 For this post, let's consider fourth down tries to be plays on fourth down that did not result in a field goal attempt. The reasoning here is that as we attempt to model teams' propensities to go for it on fourth down, we shouldn't penalize them for not going for a pass or run, if they were close enough for a field goal. 
 
