@@ -28,6 +28,7 @@ library(tidyverse)
 library(broom.mixed)
 library(janitor)
 library(brms)
+library(tidybayes)
 library(bayesplot)
 library(hrbrthemes)
 ```
@@ -59,9 +60,9 @@ glimpse(season_pass_data)
 
     ## Rows: 3,156
     ## Columns: 3
-    ## $ Channel <chr> "Mail", "Mail", "Mail", "Mail", "Mail", "Mail", "Mail", "Mail…
-    ## $ Promo   <chr> "Bundle", "Bundle", "Bundle", "Bundle", "Bundle", "Bundle", "…
-    ## $ Pass    <chr> "YesPass", "YesPass", "YesPass", "YesPass", "YesPass", "YesPa…
+    ## $ Channel <chr> "Mail", "Mail", "Mail", "Mail", "Mail", "Mail", "Mail", "Mail"…
+    ## $ Promo   <chr> "Bundle", "Bundle", "Bundle", "Bundle", "Bundle", "Bundle", "B…
+    ## $ Pass    <chr> "YesPass", "YesPass", "YesPass", "YesPass", "YesPass", "YesPas…
 
 All 3 columns are character columns, so we’ll want to convert them to useful factor and/or integer columns for modeling.
 
@@ -107,7 +108,7 @@ season_pass_data_grp <- season_pass_data %>%
 season_pass_data_grp
 ```
 
-    ## # A tibble: 6 x 4
+    ## # A tibble: 6 × 4
     ##   promo    channel bought_pass     n
     ##   <fct>    <fct>         <dbl> <dbl>
     ## 1 NoBundle Mail            359   637
@@ -173,7 +174,7 @@ season_pass_data_grp %>%
     geom_col(width = .5) + 
     coord_flip() +
     theme(legend.position = "none") +
-    geom_text(hjust = "outward", nudge_y=.01, color="Black") + 
+    geom_text(hjust = 0, nudge_y=.01, color="Black") + 
     scale_fill_ft() +
     scale_y_continuous(labels = NULL) +
     labs(x = "",
@@ -197,7 +198,7 @@ season_pass_data_grp %>%
 season_pass_data_grp_pct_bundle
 ```
 
-    ## # A tibble: 3 x 4
+    ## # A tibble: 3 × 4
     ##   channel NoBundle Bundle percent_bundle
     ##   <fct>      <dbl>  <dbl>          <dbl>
     ## 1 Mail         359    242          0.403
@@ -215,7 +216,7 @@ season_pass_data_grp_pct_bundle %>%
     geom_col(width = .5) + 
     coord_flip() +
     theme(legend.position = "none") +
-    geom_text(hjust = "outward", nudge_y=.01, color="Black") + 
+    geom_text(hjust = 0, nudge_y=.01, color="Black") + 
     scale_y_continuous(labels = NULL) +
     scale_fill_ft() +
     labs(x = "",
@@ -236,11 +237,11 @@ Given the relatively small number of overall email-attributed sales, it makes se
 
 In classical modeling, our first instinct here would be to model this as logistic regression, with `bought_pass` as our response variable. So, if we wanted to measure the overall effectiveness of our bundle offer, we’d set up a simple model using the `glm` module and get a `summary` of estimated coefficients. However, as good Bayesians that value interpretable uncertainty intervals, we’ll go ahead and use the excellent `brms` library that makes sampling via RStan quite easy.
 
-We’ll set reasonably high value for the number of sampler iterations and set a seed for more repeatable sampling results:
+We’ll set the number of sampler iterations and a seed for more repeatable sampling results:
 
 ``` r
 # iterations to use for MCMC sampling
-iter <- 10000
+iter <- 2000
 set.seed(42)
 ```
 
@@ -263,21 +264,31 @@ ggplot(norm_df, aes(y = fct_rev(prior), x=samples, fill = stat(abs(x) < 2.5))) +
          y  = "stdev")
 ```
 
-<img src="/assets/plots/r-mlm-season-pass/normal_dist_priors-1.png" style="display: block; margin: auto auto auto 0;" /> 
+<img src="/assets/plots/r-mlm-season-pass/normal_dist_priors-1.png" style="display: block; margin: auto auto auto 0;" />
 
 This shows us that our \(Normal(0, 1)\) prior reasonably supports effect sizes from \~-2.5 to \~2.5 in log-odds terms, while a `sd` of 5 would likely be too diffuse for a marketing application.
 
+All of our models share the same data, likelihood and sampler settings, so we’ll wrap those in a small helper function. That way, each model only needs its formula and priors:
+
 ``` r
-base_line_promo_model <- brm(bought_pass | trials(n) ~ 1 + promo,
-                             prior = c(prior(normal(0, 1), class = Intercept),
-                                       prior(normal(0, 1), class = b)),
-                             data = season_pass_data_grp,
-                             family = binomial(link = "logit"),
-                             iter = iter,
-                             cores = 4,
-                             backend="cmdstan",
-                             refresh = 0
-                             )
+pass_priors <- c(prior(normal(0, 1), class = Intercept),
+                 prior(normal(0, 1), class = b))
+
+fit_pass_model <- function(formula, prior, ...) {
+    brm(formula,
+        data = season_pass_data_grp,
+        family = binomial(link = "logit"),
+        prior = prior,
+        iter = iter,
+        seed = 42,
+        cores = 4,
+        refresh = 0,
+        ...)
+}
+```
+
+``` r
+base_line_promo_model <- fit_pass_model(bought_pass | trials(n) ~ 1 + promo, pass_priors)
 ```
 
 We’ll take a quick look at chain divergence, mostly to introduce the excellent `mcmc` plotting functions from the `bayesplot` package.
@@ -298,15 +309,15 @@ summary(base_line_promo_model, prob = 0.89)
     ##   Links: mu = logit 
     ## Formula: bought_pass | trials(n) ~ 1 + promo 
     ##    Data: season_pass_data_grp (Number of observations: 6) 
-    ## Samples: 4 chains, each with iter = 10000; warmup = 5000; thin = 1;
-    ##          total post-warmup samples = 20000
+    ##   Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+    ##          total post-warmup draws = 4000
     ## 
-    ## Population-Level Effects: 
+    ## Regression Coefficients:
     ##             Estimate Est.Error l-89% CI u-89% CI Rhat Bulk_ESS Tail_ESS
-    ## Intercept      -0.19      0.05    -0.27    -0.11 1.00    14729    13089
-    ## promoBundle     0.39      0.07     0.28     0.50 1.00    16323    13076
+    ## Intercept      -0.19      0.05    -0.27    -0.11 1.00     3331     2451
+    ## promoBundle     0.39      0.07     0.27     0.50 1.00     3181     2608
     ## 
-    ## Samples were drawn using sample(hmc). For each parameter, Bulk_ESS
+    ## Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
     ## and Tail_ESS are effective sample size measures, and Rhat is the potential
     ## scale reduction factor on split chains (at convergence, Rhat = 1).
 
@@ -333,8 +344,8 @@ exp(fixef(base_line_promo_model))
 ```
 
     ##              Estimate Est.Error      Q2.5     Q97.5
-    ## Intercept   0.8252316  1.053328 0.7460204 0.9136109
-    ## promoBundle 1.4739224  1.073539 1.2850493 1.6936006
+    ## Intercept   0.8247921  1.052972 0.7468179 0.9146719
+    ## promoBundle 1.4740440  1.074200 1.2762829 1.6987472
 
 In terms of percent change, we can say that the odds of a customer buying a season pass when offered the bundle are 47% higher than if they’re not offered the bundle.
 
@@ -367,7 +378,6 @@ log(odds_no_bundle)
 
     ## [1] -0.1922226
 
-
 While our estimated slope of `0.39` for `Bundle` is the `log` of the **ratio** of *buy/didn’t buy* odds for Bundle vs NoBundle:
 
 ``` r
@@ -378,7 +388,6 @@ log(odds_bundle/odds_no_bundle)
 
     ## [1] 0.388791
 
-
 If we do this without taking any logs,
 
 ``` r
@@ -387,13 +396,11 @@ odds_no_bundle
 
     ## [1] 0.8251232
 
-
 ``` r
 odds_bundle/odds_no_bundle
 ```
 
     ## [1] 1.475196
-
 
 we see how this maps back to the exponentiated slope coefficient from the model above:
 
@@ -402,8 +409,8 @@ exp(fixef(base_line_promo_model))
 ```
 
     ##              Estimate Est.Error      Q2.5     Q97.5
-    ## Intercept   0.8252316  1.053328 0.7460204 0.9136109
-    ## promoBundle 1.4739224  1.073539 1.2850493 1.6936006
+    ## Intercept   0.8247921  1.052972 0.7468179 0.9146719
+    ## promoBundle 1.4740440  1.074200 1.2762829 1.6987472
 
 We can think of `1.47` as the **odds ratio** of Bundle vs NoBundle, where ratio of `1` would indicate no improvement.
 
@@ -415,7 +422,6 @@ plogis(-0.19 + 0.39*0)
 
     ## [1] 0.4526424
 
-
 And `Bundle (1)` as :
 
 ``` r
@@ -423,7 +429,6 @@ plogis(-0.19 + 0.39*1)
 ```
 
     ## [1] 0.549834
-
 
 Which maps back to our observed proportions of 45% and 55% in our counts above.
 
@@ -435,7 +440,7 @@ newdata <- data.frame(promo = factor(c("NoBundle", "Bundle")), n = 1)
 predict(base_line_promo_model, newdata)[c(1:2)]
 ```
 
-    ## [1] 0.4585 0.5473
+    ## [1] 0.4545 0.5380
 
 Logistic regression is probably one of the most underrated topics in modern data science.
 
@@ -456,15 +461,7 @@ So, let’s try to model this dependency with another common technique in classi
 Again using the `brms` library, it’s easy to add interaction terms using the `*` formula convention familiar from `lm` and `glm`. This will create both individual slopes for each variable, as well as the interaction term:
 
 ``` r
-promo_channel_model_interactions <- brm(bought_pass | trials(n) ~ promo*channel, 
-                                        prior = c(prior(normal(0, 1), class = Intercept),
-                                                  prior(normal(0, 1), class = b)),
-                                        data = season_pass_data_grp,
-                                        family = binomial(link = "logit"),
-                                        iter = iter,
-                                        backend="cmdstan",
-                                        cores = 4,
-                                        refresh = 0)
+promo_channel_model_interactions <- fit_pass_model(bought_pass | trials(n) ~ promo*channel, pass_priors)
 ```
 
 Again, our model converged well and we observe well-mixed chains in the traceplot:
@@ -485,26 +482,26 @@ summary(promo_channel_model_interactions, prob = 0.89)
     ##   Links: mu = logit 
     ## Formula: bought_pass | trials(n) ~ promo * channel 
     ##    Data: season_pass_data_grp (Number of observations: 6) 
-    ## Samples: 4 chains, each with iter = 10000; warmup = 5000; thin = 1;
-    ##          total post-warmup samples = 20000
+    ##   Draws: 4 chains, each with iter = 2000; warmup = 1000; thin = 1;
+    ##          total post-warmup draws = 4000
     ## 
-    ## Population-Level Effects: 
+    ## Regression Coefficients:
     ##                          Estimate Est.Error l-89% CI u-89% CI Rhat Bulk_ESS
-    ## Intercept                    0.22      0.08     0.10     0.35 1.00    16399
-    ## promoBundle                 -0.82      0.11    -1.00    -0.64 1.00    13436
-    ## channelPark                  1.51      0.17     1.24     1.78 1.00    12793
-    ## channelEmail                -2.93      0.19    -3.24    -2.63 1.00    13227
-    ## promoBundle:channelPark      0.14      0.20    -0.18     0.46 1.00    11813
-    ## promoBundle:channelEmail     2.63      0.28     2.19     3.08 1.00    13049
+    ## Intercept                    0.23      0.08     0.10     0.35 1.00     3386
+    ## promoBundle                 -0.82      0.11    -1.00    -0.64 1.00     3047
+    ## channelPark                  1.50      0.16     1.24     1.77 1.00     2273
+    ## channelEmail                -2.93      0.19    -3.23    -2.63 1.00     2795
+    ## promoBundle:channelPark      0.15      0.20    -0.16     0.46 1.00     2328
+    ## promoBundle:channelEmail     2.63      0.28     2.19     3.07 1.00     2836
     ##                          Tail_ESS
-    ## Intercept                   15553
-    ## promoBundle                 13047
-    ## channelPark                 12602
-    ## channelEmail                12513
-    ## promoBundle:channelPark     11875
-    ## promoBundle:channelEmail    12768
+    ## Intercept                    2913
+    ## promoBundle                  2680
+    ## channelPark                  2595
+    ## channelEmail                 2652
+    ## promoBundle:channelPark      2664
+    ## promoBundle:channelEmail     2656
     ## 
-    ## Samples were drawn using sample(hmc). For each parameter, Bulk_ESS
+    ## Draws were sampled using sampling(NUTS). For each parameter, Bulk_ESS
     ## and Tail_ESS are effective sample size measures, and Rhat is the potential
     ## scale reduction factor on split chains (at convergence, Rhat = 1).
 
@@ -529,12 +526,12 @@ mcmc_areas(
 Three things immediately come to our attention:
 
   - the `Email` channel is associated with a -2.93 decrease in log odds of selling a season pass (vs the baseline channel `Mail` )
-  - however, the interaction term `promoBundle:channelEmail`, i.e. the effect of the `Bundle` promo given the `Email` channel shows a \~2.6x increase in log-odds over the baseline
-  - interestingly, the `Park` channel does not seem to meaningfully benefit from offering a bundle promotion, shown by the fact that its posterior uncertainty interval spans `0`
+  - however, the interaction term `promoBundle:channelEmail` is about +2.6. That’s the difference between the `Bundle` effect for `Email` and the one for `Mail` (-0.82), so the full `Bundle` effect for `Email` is -0.82 + 2.63, or about +1.8 in log-odds
+  - interestingly, the `Bundle` promotion doesn’t seem to help in the `Park` channel. The interaction term’s uncertainty interval spans `0`, which means the effect there is similar to the one for `Mail`: about -0.7 in log-odds. In both channels, customers who were offered the bundle were less likely to buy a pass
 
 So, while `Email` itself has shown to be the least effective sales channel, we see that offering a bundle promotion in emails seems to make the most sense. Perhaps, customers on our email list are more discount motivated than customers in other channels.
 
-At the same time, our customers in the park, as we’ve speculated earlier, seem to have higher price elasticity than mail or email customers, making the park a better point-of-sale for non-bundled (and presumably non-discounted) SKUs.
+At the same time, our customers in the park seem to be less interested in the bundle than email customers, making the park a better point-of-sale for non-bundled SKUs.
 
 In “R for Marketing Research and Analytics”, the authors also point out that the interaction between `channel` and `promo` in this data points to a case of [Simpson’s Paradox](https://en.wikipedia.org/wiki/Simpson%27s_paradox) where the aggregate effect of `promo` is different (potentially and misleading), compared to the effect at the channel level.
 
@@ -547,18 +544,9 @@ In our case, it would make the most sense to model this with both varying interc
 Luckily, it’s a fairly low-code effort to add grouping levels to our model. We will model both a varying intercept (`1`) and varying slope (`promo`) by `channel`, removing the standard population level intercept (`0`) and slope.
 
 ``` r
-promo_channel_model_multilevel <- brm(bought_pass | trials(n) ~ 0 + (1 + promo | channel),
-                                        prior = c(
-                                            prior(normal(0, 1), class = sd)
-                                            ),
-                                        data = season_pass_data_grp,
-                                        control = list(adapt_delta = 0.95),
-                                        family = binomial(link = "logit"),
-                                        iter = iter,
-                                        cores = 4,
-                                        backend="cmdstan",
-                                        refresh = 0
-                                        )
+promo_channel_model_multilevel <- fit_pass_model(bought_pass | trials(n) ~ 0 + (1 + promo | channel),
+                                                 prior(normal(0, 1), class = sd),
+                                                 control = list(adapt_delta = 0.95))
 ```
 
 <img src="/assets/plots/r-mlm-season-pass/plot_promo_channel_model_multilevel_trace-1.png" style="display: block; margin: auto auto auto 0;" />
@@ -566,29 +554,29 @@ promo_channel_model_multilevel <- brm(bought_pass | trials(n) ~ 0 + (1 + promo |
 This time we’ll use the `broom` package to `tidy` up the outputs of our model so that we can inspect the varying parameters of our model more easily:
 
 ``` r
-tidy(promo_channel_model_multilevel, prob = 0.89, effects = c("ran_vals")) %>% filter(group == "channel")
+tidy(promo_channel_model_multilevel, conf.level = 0.89, effects = c("ran_vals")) %>% filter(group == "channel")
 ```
 
-    ## # A tibble: 6 x 9
-    ##   effect   component group  level term     estimate std.error conf.low conf.high
-    ##   <chr>    <chr>     <chr>  <chr> <chr>       <dbl>     <dbl>    <dbl>     <dbl>
-    ## 1 ran_vals cond      chann… Mail  (Interc…    0.250    0.0800   0.0937     0.408
-    ## 2 ran_vals cond      chann… Park  (Interc…    1.75     0.155    1.45       2.06 
-    ## 3 ran_vals cond      chann… Email (Interc…   -2.82     0.193   -3.22      -2.46 
-    ## 4 ran_vals cond      chann… Mail  promoBu…   -0.859    0.113   -1.08      -0.638
-    ## 5 ran_vals cond      chann… Park  promoBu…   -0.695    0.172   -1.04      -0.362
-    ## 6 ran_vals cond      chann… Email promoBu…    1.98     0.276    1.44       2.53
+    ## # A tibble: 6 × 9
+    ##   effect   component group   level term    estimate std.error conf.low conf.high
+    ##   <chr>    <chr>     <chr>   <chr> <chr>      <dbl>     <dbl>    <dbl>     <dbl>
+    ## 1 ran_vals cond      channel Mail  (Inter…    0.250    0.0806    0.117     0.380
+    ## 2 ran_vals cond      channel Park  (Inter…    1.75     0.151     1.51      1.99 
+    ## 3 ran_vals cond      channel Email (Inter…   -2.82     0.193    -3.14     -2.52 
+    ## 4 ran_vals cond      channel Mail  promoB…   -0.859    0.113    -1.04     -0.680
+    ## 5 ran_vals cond      channel Park  promoB…   -0.694    0.171    -0.969    -0.422
+    ## 6 ran_vals cond      channel Email promoB…    1.99     0.276     1.56      2.43
 
 Another benefit of multi-level models is that each level is explicitly modeled, unlike traditional models where we typically model n-1 coefficients and are always left to interpret coefficients against some un-modeled baseline.
 
-From the output above, we can see that `Email` in general is still performing worse vs the other channels judging from its low negative intercept, while the effect of the `Bundle` promo for the `Email` channel is positive at \~2 increase in log-odds. However, compared to our single-level interaction models, we see that the multilevel model did a better job constraining the estimate of the effect of offering the bundle in emails by shrinking the estimate a bit towards the group mean.
+From the output above, we can see that `Email` in general is still performing worse vs the other channels judging from its low negative intercept, while the effect of the `Bundle` promo for the `Email` channel is positive at \~2 in log-odds. Unlike in the interactions model, this is the full effect for `Email` and not a difference from `Mail`, so we should compare it to the +1.8 we calculated above and not to the interaction term of 2.63.
 
-Visualizing this as a ridge plot, it’s more clear how the `Bundle` effect for `Email` is less certain than for other models, which makes intuitive sense since we have a lot fewer example of email sales to draw on. However, it appears to be the only channel where bundling free parking makes a real difference in season pass sales.
+Visualizing this as a ridge plot, it’s more clear how the `Bundle` effect for `Email` is less certain than for the other channels, which makes intuitive sense since we have a lot fewer examples of email sales to draw on. However, it’s the only channel where bundling free parking has a positive effect on season pass sales. For `Mail` and `Park` the effect is negative.
 
 ``` r
 mcmc_areas(
     promo_channel_model_multilevel,
-    regex_pars = "r_channel",
+    regex_pars = "^r_channel",
     prob = 0.89,
     point_est = "median",
     area_method = "equal height"
@@ -606,7 +594,7 @@ So, while we’ve seen that email response and take rates are the lowest of all 
 
 ## Model Comparison
 
-It’s worth noting that both the model with interactions and the multilevel model predict essentially about the same probabilities for bundled sales via email or in the park. We can see from our plots that while the interactions model has more extreme estimates for intercept and interaction term, the multilevel model constrains both the intercept for each channel and the varying slopes for each channel towards the group mean. So, while in the multilevel model we estimate a lower slope for email (`1.99` vs `2.63`), we also estimate a slightly higher intercept for email (`-2.82` vs `-2.93`), resulting in roughly the same prediction as the interaction model.
+It’s worth noting that both the model with interactions and the multilevel model predict essentially the same probabilities for bundled sales via email or in the park. To compare their coefficients, we first have to add up the terms of the interactions model. For email, that gives us an intercept of `-2.70` (vs `-2.82` in the multilevel model) and a bundle effect of `1.81` (vs `1.99`). The multilevel estimates are a bit closer to what we observed in the raw data (`-2.89` and `2.11`), while the interactions model pulls them in a bit more. The differences are small compared to the uncertainty in the estimates, and both models end up with roughly the same prediction.
 
 ``` r
 newdata_channel <- data.frame(promo = factor(c("Bundle", "Bundle")), 
@@ -616,16 +604,16 @@ predict(promo_channel_model_interactions, newdata_channel)
 ```
 
     ##      Estimate Est.Error Q2.5 Q97.5
-    ## [1,]  0.29150 0.4544646    0     1
-    ## [2,]  0.74305 0.4369625    0     1
+    ## [1,]  0.28475 0.4513517    0     1
+    ## [2,]  0.75175 0.4320516    0     1
 
 ``` r
 predict(promo_channel_model_multilevel, newdata_channel)
 ```
 
     ##      Estimate Est.Error Q2.5 Q97.5
-    ## [1,]  0.30065 0.4585522    0     1
-    ## [2,]  0.73850 0.4394626    0     1
+    ## [1,]  0.30975 0.4624483    0     1
+    ## [2,]  0.74500 0.4359157    0     1
 
 The advantage for the multilevel model in this case really comes from the ability to regularize the model more efficiently, and to be able to more easily interpret the coefficients. In more complex modeling challenges, multilevel models really shine when there are more than one and/or nested grouping levels (hence “multilevel”).
 
