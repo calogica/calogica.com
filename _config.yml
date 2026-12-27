@@ -17,13 +17,12 @@ lang: en-US
 title: Calogica.com
 title_separator: "|"
 email: info@calogica.com
-name: Claus Herther
+name: Calogica
 description: >- # this means to ignore newlines until "baseurl:"
-  Calogica Data & Analytics Consulting, Los Angeles.
+  A blog about probability and statistics.
 baseurl: "" # the subpath of your site, e.g. /blog
 url: https://calogica.com
-github_username:  clausherther
-linkedin_username: clausherther
+github_username:  calogica
 timezone: America/Los_Angeles
 
 analytics:
@@ -41,15 +40,12 @@ comments:
     shortname: "calogica"
 
 author:
-  name             : Claus Herther # *name is a YAML reference pointing to the &anchor earlier
-  avatar           : "/assets/images/headshot.jpg"
-  bio              : "Data & Analytics Consulting"
-  location         : "Los Angeles, CA"
+  name             : Calogica
+  bio              : "Probability & Statistics"
   email            : "info@calogica.com"
   uri              : "http://calogica.com"
   home             : "http://calogica.com"
-  github           : "clausherther"
-  linkedin         : "clausherther"
+  github           : "calogica"
   twitter          : *twitter
 
 logo: "/assets/images/logo.png"
@@ -79,11 +75,6 @@ feed:
 
 include: ["_pages"]
 
-collections:
-  clients:
-    output: true
-    permalink: /:collection/:path/
-
 # Front Matter Defaults
 defaults:
   # _posts
@@ -106,13 +97,6 @@ defaults:
     values:
       layout: single
       author_profile: true
-  - scope:
-      path: ""
-      type: clients
-    values:
-      layout: single
-      author_profile: false
-      share: true
 
 footer:
   links:
@@ -122,6 +106,3 @@ footer:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"
       url: "https://github.com/calogica"
-    - label: "LinkedIn"
-      icon: "fab fa-fw fa-linkedin"
-      url: "https://www.linkedin.com/in/clausherther"

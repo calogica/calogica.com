@@ -32,9 +32,9 @@ However, their worth as measured in salary doesn't necessarily reflect that. Pla
 ## Getting Play-by-Play Data
 
 ### The nfl-dbt repo
-As in our last post on [Fourth Down Attempts](/pymc3/python/2019/12/08/nfl-4thdown-attempts.html), we'll use data from the NFL Play-by-Play dataset in the [nfl-dbt repo](/dbt/2019/12/16/nfl-dbt-repo.html).
+As in our last post on [Fourth Down Attempts](/pymc3/python/2019/12/08/nfl-4thdown-attempts.html), we'll use data from the NFL Play-by-Play dataset in the nfl-dbt repo.
 
-For this post, I recently added a new model to the repo, under the umbrella of *transformed aggregates* (XA), that captures some key stats for field goals. You can find this model, `xa_field_goals` in the [repo](https://github.com/clausherther/nfl-dbt/blob/master/models/analysis/xa_field_goals.sql).
+For this post, I recently added a new model to the repo, under the umbrella of *transformed aggregates* (XA), that captures some key stats for field goals. The model is called `xa_field_goals`.
 
 This XA model filters all plays to just field goals, excluding any extra point attempts. It also adds two computed columns for the horizontal and vertical angles of a field goal kick based on the kick distance - features that we'll explore later in an attempt at a geometric model.
 
