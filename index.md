@@ -9,7 +9,7 @@ header:
   show_overlay_excerpt: true
 intro:
 ---
-A blog about probability and statistics: mostly Bayesian modeling in R and Python, plus some optimization in Julia.
+A blog about probability and statistics: mostly Bayesian modeling in R and Python.
 
 ## Posts
 
