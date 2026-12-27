@@ -8,7 +8,6 @@ toc: true
 toc_label: "What we'll cover"
 toc_icon: "football-ball"
 toc_sticky: true
-comments: true
 ---
 
 {: .notice--info}
