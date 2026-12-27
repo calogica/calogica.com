@@ -476,7 +476,7 @@ However, comparing those two models plotted against yards kicked, we may want to
 ## Summary
 
 Hopefully this post highlighted some of the benefits of Bayesian modeling using a probabilistic framework, in particular the flexibility in constructing models and the ability to estimate usable uncertainty intervals.
-I'll be highlighting other aspects of Bayesian modeling, such as multi-level modeling in future posts, so [stay tuned](/signup)!
+I'll be highlighting other aspects of Bayesian modeling, such as multi-level modeling in future posts, so stay tuned!
 
 ## Notes
 [^wiki-field-goals]: [Wikipedia: Field goal](https://en.wikipedia.org/wiki/Field_goal#History)
