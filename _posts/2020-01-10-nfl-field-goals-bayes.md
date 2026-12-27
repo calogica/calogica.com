@@ -32,7 +32,7 @@ However, their worth as measured in salary doesn't necessarily reflect that. Pla
 ## Getting Play-by-Play Data
 
 ### The nfl-dbt repo
-As in our last post on [Fourth Down Attempts](/pymc3/python/2019/12/08/nfl-4thdown-attempts.html), we'll use data from the NFL Play-by-Play dataset in the nfl-dbt repo.
+We'll use data from the NFL Play-by-Play dataset in the nfl-dbt repo.
 
 For this post, I recently added a new model to the repo, under the umbrella of *transformed aggregates* (XA), that captures some key stats for field goals. The model is called `xa_field_goals`.
 

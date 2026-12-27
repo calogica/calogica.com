@@ -1,6 +1,6 @@
 ---
 title:  "Dice, Polls & Dirichlet Multinomials"
-date:   2018-11-27 10:00AM
+date:   2026-12-26 10:00AM
 excerpt: "We explore a few applications of the Dirichlet Multinomial distribution using brms."
 categories: [r, brms]
 permalink: /python/pymc3/2018/11/27/dice-polls-dirichlet-multinomial.html
