@@ -8,7 +8,6 @@ toc: true
 toc_label: "What we'll cover"
 toc_icon: "university"
 toc_sticky: false
-comments: true
 ---
 
 ## Overview

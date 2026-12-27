@@ -25,11 +25,6 @@ url: https://calogica.com
 github_username:  calogica
 timezone: America/Los_Angeles
 
-comments:
-  provider: "disqus"
-  disqus:
-    shortname: "calogica"
-
 author:
   name             : Calogica
   bio              : "Probability & Statistics"
@@ -81,7 +76,6 @@ defaults:
       mathjax: true
       author_profile: true
       read_time: true
-      comments: true
       share: true
       related: true
 
