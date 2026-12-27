@@ -7,7 +7,7 @@ permalink: /r/rstan/2020/07/05/season-pass-hierarchical-modelng-r-stan-brms.html
 toc: true
 toc_label: "What we'll cover"
 toc_icon: "university"
-toc_sticky: false
+toc_sticky: true
 ---
 
 ## Overview

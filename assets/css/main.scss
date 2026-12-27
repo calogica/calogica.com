@@ -10,3 +10,20 @@
 .highlight {
     font-size: 12px;
   }
+
+// let a floating table of contents scroll when it's taller than the window
+.sidebar__right.sticky {
+  @include breakpoint($large) {
+    max-height: calc(100vh - 4em);
+    overflow-y: auto;
+  }
+}
+
+// no left sidebar, so let the text use its space
+.layout--single .page,
+.layout--posts .archive,
+.layout--categories .archive {
+  @include breakpoint($large) {
+    width: 100%;
+  }
+}

@@ -4,6 +4,10 @@ date:   2026-12-26 10:00AM
 excerpt: "We explore a few applications of the Dirichlet Multinomial distribution using brms."
 categories: [r, brms]
 permalink: /python/pymc3/2018/11/27/dice-polls-dirichlet-multinomial.html
+toc: true
+toc_label: "What we'll cover"
+toc_icon: "dice"
+toc_sticky: true
 ---
 {: .notice--info}
 This post was updated in December 2026 to use R and [brms](https://paulbuerkner.com/brms/). You can find the [R Markdown file on Github](https://github.com/csherther/rstan/blob/master/dice_polls_dirichlet_multinomial_brms.Rmd), and the original PyMC3 version is available as a [Jupyter Notebook on Github](http://nbviewer.jupyter.org/github/csherther/public/blob/master/Dirichlet%20Multinomial%20Example.ipynb). 
