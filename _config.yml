@@ -25,12 +25,6 @@ url: https://calogica.com
 github_username:  calogica
 timezone: America/Los_Angeles
 
-analytics:
-  provider               : "google-universal"
-  google:
-    tracking_id          : G-ZCSD9WFC58
-    anonymize_ip         : true
-
 comments:
   provider: "disqus"
   disqus:
@@ -64,6 +58,10 @@ plugins:
 
 feed:
   path: atom.xml
+
+# where the theme's feed links point; keep in step with feed.path
+atom_feed:
+  path: /atom.xml
 
 # # Pagination - https://jekyllrb.com/docs/pagination/
 # paginate: 5
