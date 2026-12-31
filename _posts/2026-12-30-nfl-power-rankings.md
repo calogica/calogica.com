@@ -368,7 +368,9 @@ One caveat is that we use the quarterbacks who played in each game. They're usua
 
 ## The Final Rankings
 
-A team's rating is now the sum of its long-run part, its season part and the rating of its quarterback, for which we use the expected starters for Week 17:
+The model uses all games from 2016 up to Week 16 of this season, and gives us two kinds of ratings: one for each team apart from its quarterback, which is the sum of the long-run and season parts, and one for each quarterback. For our rankings, we add the two together, using the quarterback who is expected to start the team's next game, in Week 17.
+
+Let's take the Steelers as an example. Their team rating is based on all of their games, including the 10 that Aaron Rodgers started this season. Since Drew Allar is expected to start in Week 17, we add his rating to it instead of Rodgers'. With Rodgers, the Steelers would be rated about 5 points higher:
 
 ![NFL Power Rankings with Quarterbacks, Week 17, 2026](/assets/plots/r-nfl-power-rankings/qb_rankings_plot-1.png)
 
@@ -390,6 +392,25 @@ The dots are the new ratings with their 94% HDIs, and the crosses are the rating
 The **San Francisco 49ers** move past the Bills into first place, and there's about a 38% chance that they're the best team in the league, compared with 23% for the Bills. The top seven are still the same teams as before.
 
 Further down, there are larger changes. The Steelers fall the furthest, from 16th to 25th place, with Drew Allar as their starter instead of Aaron Rodgers. The model expects a difference of about 5 points between the two, although the 94% HDI is very wide, from -1.7 to 12.7 points, since Allar hasn't started a game yet.
+
+Let's also look at the two parts of each rating. For the teams, 0 is the average of all 32 teams, and for the quarterbacks, it's the average of the 32 expected starters. Here are the top 10 teams again, where the parts don't always add up exactly because of rounding:
+
+| `rank` | `team` | `team_rating` | `quarterback` | `qb_rating` | `rating` |
+|---:|:---|---:|:---|---:|---:|
+| 1 | 49ers | 2.9 | Brock Purdy | 5.9 | 8.8 |
+| 2 | Bills | 1.6 | Josh Allen | 6.3 | 7.9 |
+| 3 | Chiefs | 1.4 | Patrick Mahomes | 6.1 | 7.5 |
+| 4 | Seahawks | 4.7 | Sam Darnold | 1.6 | 6.3 |
+| 5 | Jaguars | 4.5 | Trevor Lawrence | 1.0 | 5.5 |
+| 6 | Bears | 3.4 | Caleb Williams | 1.5 | 4.9 |
+| 7 | Lions | 0.9 | Jared Goff | 3.4 | 4.2 |
+| 8 | Bengals | 1.3 | Joe Burrow | 2.8 | 4.0 |
+| 9 | Rams | 3.0 | Matthew Stafford | 0.5 | 3.5 |
+| 10 | Broncos | 0.6 | Bo Nix | 2.6 | 3.1 |
+
+The 49ers, Bills and Chiefs are in the top three mainly because of their quarterbacks, who have the three highest ratings of all expected starters. Apart from the quarterback, the Seahawks and the Jaguars are the best teams.
+
+We shouldn't read too much into this split, though. If a quarterback has started nearly all of his team's games for several years, such as Josh Allen for the Bills, the model can't fully tell how much of the results are due to him, and how much to the rest of the team. The sum of the two is more reliable than its parts.
 
 ### How Do We Compare?
 
