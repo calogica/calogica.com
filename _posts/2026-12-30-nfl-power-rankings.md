@@ -13,9 +13,6 @@ toc_sticky: true
 In this post, we'll build our own **NFL Power Rankings** using Bayesian Modeling and brms. We'll estimate how good each team is from the scores of its games, look at how certain we can be about the order, and test how well our ratings predict games they haven't seen.
 This is part of a series of posts (and [accompanying notebooks](https://github.com/csherther/nfl-analysis)) on exploring NFL stats using a variety of analytics techniques.
 
-{: .notice--info}
-**Update, December 30, 2026**: I added each team's starting quarterback to the model, which improves its predictions and moves the 49ers ahead of the Bills in our final rankings.
-
 ## What are Power Rankings?
 
 ![The Buffalo Bills' offense lines up against the Tampa Bay Buccaneers](/assets/images/nfl-bills-offense.jpg)
@@ -324,7 +321,7 @@ The points follow the dashed line fairly well, so our win probabilities are abou
 
 So far, our model doesn't know who is playing. If a team has to replace its quarterback, the rating still includes all the games that the previous one started. Since the quarterback is usually seen as the most important player on the field, let's give each of them a rating as well.
 
-The schedule from nflverse has the starting quarterbacks for every game, including the ones currently listed for Week 17. In brms, we can add them with another multi-membership term:
+The schedule from nflverse has the starting quarterbacks for every game. Some of the listed starters since 2022 never threw a pass in that game, so we replace them with the quarterback who did. For Week 17, we use the starters expected as of December 31st. In brms, we can add them with another multi-membership term:
 
 ``` r
 # The combined model from above, plus a rating for each quarterback
@@ -343,12 +340,12 @@ Fitted to all seasons, the model gives us these parameters, in points:
 
 | `parameter` | `Estimate` | `Est.Error` | `Q3` | `Q97` |
 |:---|---:|---:|---:|---:|
-| home advantage | 1.73 | 0.23 | 1.30 | 2.15 |
-| new quarterback | -2.89 | 0.59 | -3.99 | -1.77 |
-| sd between quarterbacks | 3.30 | 0.43 | 2.52 | 4.15 |
-| sd between team seasons | 3.22 | 0.28 | 2.71 | 3.76 |
-| sd between teams | 2.27 | 0.48 | 1.46 | 3.24 |
-| sd of a single game | 12.08 | 0.18 | 11.76 | 12.41 |
+| home advantage | 1.73 | 0.22 | 1.31 | 2.15 |
+| new quarterback | -2.90 | 0.59 | -4.02 | -1.77 |
+| sd between quarterbacks | 3.41 | 0.44 | 2.62 | 4.27 |
+| sd between team seasons | 3.18 | 0.27 | 2.67 | 3.70 |
+| sd between teams | 2.37 | 0.48 | 1.56 | 3.33 |
+| sd of a single game | 12.06 | 0.17 | 11.75 | 12.39 |
 
 Quarterbacks differ about as much as team seasons do, and more than the long-run ratings of the teams. We also see that a new quarterback costs a team about 3 points. The model samples well again, with no divergences and a maximum $\hat{R}$ of 1.002.
 
@@ -360,18 +357,18 @@ Let's repeat our test on the games since 2021, where we again only use the 2016 
 |:---|---:|---:|---:|
 | Betting spread | 12.521 | 9.674 | 0.669 |
 | Our ratings | 13.124 | 10.242 | 0.629 |
-| With quarterbacks | 12.973 | 10.128 | 0.645 |
-| With quarterbacks and new_qb | 12.912 | 10.068 | 0.644 |
+| With quarterbacks | 12.944 | 10.102 | 0.647 |
+| With quarterbacks and new_qb | 12.883 | 10.040 | 0.646 |
 
-Knowing the quarterback improves our predictions. The typical error drops from 13.1 to 12.9 points, which closes about a third of the gap between our ratings and the spread. The spread still does better, though.
+Knowing the quarterback improves our predictions. The typical error drops from 13.1 to 12.9 points, which closes about 40% of the gap between our ratings and the spread. The spread still does better, though.
 
 The version with `new_qb` is slightly better than the one without it, by about 0.06 points. Since it also makes sense that quarterbacks with little experience are worse on average, we'll use this version for our rankings.
 
-One caveat is that we use the quarterbacks who actually started each game. They're known by kickoff, but not always a few days earlier.
+One caveat is that we use the quarterbacks who played in each game. They're usually known by kickoff, but not always a few days earlier.
 
 ## The Final Rankings
 
-A team's rating is now the sum of its long-run part, its season part and the rating of its quarterback, for which we use the starters listed for Week 17:
+A team's rating is now the sum of its long-run part, its season part and the rating of its quarterback, for which we use the expected starters for Week 17:
 
 ![NFL Power Rankings with Quarterbacks, Week 17, 2026](/assets/plots/r-nfl-power-rankings/qb_rankings_plot-1.png)
 
@@ -379,20 +376,20 @@ The dots are the new ratings with their 94% HDIs, and the crosses are the rating
 
 | `rank` | `rank_before` | `team` | `quarterback` | `rating` | `rating_before` | `hdi_94` | `chance_best` |
 |---:|---:|:---|:---|---:|---:|:---|---:|
-| 1 | 2 | 49ers | Brock Purdy | 8.5 | 6.2 | 4.0 to 13.1 | 34.2% |
-| 2 | 1 | Bills | Josh Allen | 7.9 | 6.7 | 3.6 to 12.2 | 24.0% |
-| 3 | 3 | Chiefs | Patrick Mahomes | 7.4 | 6.1 | 3.1 to 11.8 | 17.1% |
-| 4 | 5 | Seahawks | Sam Darnold | 6.8 | 5.3 | 2.1 to 11.6 | 12.9% |
-| 5 | 4 | Jaguars | Trevor Lawrence | 5.3 | 5.4 | 0.9 to 9.7 | 4.5% |
-| 6 | 6 | Bears | Caleb Williams | 4.7 | 3.9 | 0.1 to 9.5 | 3.2% |
-| 7 | 7 | Lions | Jared Goff | 4.1 | 3.5 | 0.0 to 8.5 | 1.1% |
-| 8 | 10 | Bengals | Joe Burrow | 3.9 | 2.7 | -0.5 to 8.2 | 1.0% |
-| 9 | 8 | Rams | Matthew Stafford | 3.5 | 3.1 | -0.8 to 8.2 | 0.6% |
-| 10 | 12 | Broncos | Bo Nix | 2.9 | 1.8 | -1.8 to 7.4 | 0.4% |
+| 1 | 2 | 49ers | Brock Purdy | 8.8 | 6.2 | 4.3 to 13.3 | 38.2% |
+| 2 | 1 | Bills | Josh Allen | 7.9 | 6.7 | 3.5 to 12.1 | 23.2% |
+| 3 | 3 | Chiefs | Patrick Mahomes | 7.5 | 6.1 | 3.1 to 11.9 | 16.8% |
+| 4 | 5 | Seahawks | Sam Darnold | 6.3 | 5.3 | 1.7 to 10.9 | 8.5% |
+| 5 | 4 | Jaguars | Trevor Lawrence | 5.5 | 5.4 | 0.9 to 10.1 | 4.6% |
+| 6 | 6 | Bears | Caleb Williams | 4.9 | 3.9 | 0.0 to 9.6 | 3.3% |
+| 7 | 7 | Lions | Jared Goff | 4.2 | 3.5 | 0.2 to 8.8 | 1.4% |
+| 8 | 10 | Bengals | Joe Burrow | 4.0 | 2.7 | -0.5 to 8.2 | 1.2% |
+| 9 | 8 | Rams | Matthew Stafford | 3.5 | 3.1 | -0.8 to 7.9 | 0.6% |
+| 10 | 12 | Broncos | Bo Nix | 3.1 | 1.8 | -1.6 to 7.5 | 0.6% |
 
-The **San Francisco 49ers** move past the Bills into first place, and there's about a 34% chance that they're the best team in the league, compared with 24% for the Bills. The top seven are still the same teams as before.
+The **San Francisco 49ers** move past the Bills into first place, and there's about a 38% chance that they're the best team in the league, compared with 23% for the Bills. The top seven are still the same teams as before.
 
-Further down, there are larger changes. The Steelers fall the furthest, from 16th to 26th place, with Will Howard listed as their starter instead of Aaron Rodgers. The model expects a difference of about 6 points between the two, although the 94% HDI is very wide, from -0.8 to 12.9 points, since Howard has only started a few games.
+Further down, there are larger changes. The Steelers fall the furthest, from 16th to 25th place, with Drew Allar as their starter instead of Aaron Rodgers. The model expects a difference of about 5 points between the two, although the 94% HDI is very wide, from -1.7 to 12.7 points, since Allar hasn't started a game yet.
 
 ### How Do We Compare?
 
@@ -413,7 +410,7 @@ Let's put our top 10 next to one of the opinion-based rankings, NFL.com, and one
 
 Our top five are the same teams as in FPI, in a slightly different order, even though FPI uses a lot more information than we do.
 
-The differences to NFL.com are larger. The Bears and the Lions, who are both 12-3, rank higher there than in our model, while the 8-7 Rams rank much lower. This suggests that wins and losses play a bigger role in that ranking, whereas our model only looks at margins. We can see the same thing further down the list: the Giants have a winning record at 8-6-1 and rank 12th on NFL.com, but they've been outscored by their opponents this season, and our model has them in 19th place.
+The differences to NFL.com are larger. The Bears and the Lions, who are both 12-3, rank higher there than in our model, while the 8-7 Rams rank much lower. This suggests that wins and losses play a bigger role in that ranking, whereas our model only looks at margins. We can see the same thing further down the list: the Giants have a winning record at 8-6-1 and rank 12th on NFL.com, but they've been outscored by their opponents this season, and our model has them in 21st place.
 
 ## What About Week 17?
 
@@ -421,16 +418,16 @@ With our final ratings, we can also predict the games of Week 17. Here are the s
 
 | `home` | `away` | `expected_margin` | `home_win` |
 |:---|:---|---:|---:|
-| 49ers | Eagles | 16.2 | 90% |
+| 49ers | Eagles | 18.2 | 92% |
 | Dolphins | Bills | -14.9 | 12% |
-| Chargers | Chiefs | -8.7 | 24% |
-| Bengals | Ravens | 8.2 | 74% |
-| Jaguars | Commanders | 7.7 | 73% |
-| Panthers | Seahawks | -5.4 | 33% |
+| Chargers | Chiefs | -8.6 | 25% |
+| Bengals | Ravens | 8.0 | 74% |
+| Jaguars | Commanders | 7.5 | 72% |
+| Cowboys | Giants | 5.0 | 65% |
 
-The 49ers have the best chance of any team, at 90% at home against the Eagles. For eight of the 16 games, however, our model gives neither team more than a 60% chance.
+The 49ers have the best chance of any team, at 92% at home against the Eagles. For eight of the 16 games, however, our model gives neither team more than a 60% chance.
 
-Please keep in mind that these predictions only know the final scores of past games and the listed quarterbacks. In the last weeks of a season this is a particular problem, because teams that already have their playoff spot may rest their starters.
+Please keep in mind that these predictions only know the final scores of past games and the expected quarterbacks. In the last weeks of a season this is a particular problem, because teams that already have their playoff spot may rest their starters.
 
 ## Further areas of exploration
 
