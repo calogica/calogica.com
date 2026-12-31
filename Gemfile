@@ -8,7 +8,10 @@ source "https://rubygems.org"
 #
 # This will help ensure the proper Jekyll version is running.
 # Happy Jekylling!
-gem "jekyll", "~> 4.0.0"
+gem "jekyll", "~> 4.4"
+
+# Ruby 3.4 and later no longer include this, and Jekyll's Liquid needs it
+gem "bigdecimal"
 
 # This is the default theme for new Jekyll sites. You may change this to anything you like.
 # gem "minima", "~> 2.0"
@@ -17,7 +20,8 @@ gem "jekyll", "~> 4.0.0"
 # uncomment the line below. To upgrade, run `bundle update github-pages`.
 # gem "github-pages", group: :jekyll_plugins
 # gem "jekyll-theme-basically-basic"
-gem "minimal-mistakes-jekyll"
+# Pinned so other updates don't change the site's design
+gem "minimal-mistakes-jekyll", "4.20.1"
 
 # If you have any plugins, put them here!
 group :jekyll_plugins do
@@ -33,7 +37,7 @@ end
 
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
-gem "tzinfo-data", platforms: [:mingw, :mswin, :x64_mingw, :jruby]
+gem "tzinfo-data", platforms: [:windows, :jruby]
 
 # Performance-booster for watching directories on Windows
 gem "wdm", "~> 0.1.0" if Gem.win_platform?
