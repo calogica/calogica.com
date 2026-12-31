@@ -50,6 +50,11 @@ plugins:
   - jekyll-feed
   - jekyll-include-cache
 
+# hide warnings about older Sass syntax in the theme
+sass:
+  quiet_deps: true
+  silence_deprecations: [import]
+
 feed:
   path: atom.xml
 
